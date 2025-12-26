@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Reglas para las imágenes de las tarjetas
+    match /cards/{cardId}/{allPaths=**} {
+      // Permitir lectura pública de las imágenes
+      allow read: if true;
+      
+      // Permitir escritura solo si el usuario está autenticado
+      // O si quieres permitir escritura sin autenticación (solo para desarrollo)
+      
+      // Opción 1: Solo lectura pública, escritura requiere autenticación
+      allow write: if request.auth != null;
+      
+      // Opción 2: Permitir escritura sin autenticación (solo para desarrollo/testing)
+      // Descomenta la siguiente línea y comenta la anterior si quieres esto:
+      // allow write: if true;
+    }
+    
+    // Denegar acceso a todas las demás rutas por defecto
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
